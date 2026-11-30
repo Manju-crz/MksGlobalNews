@@ -1,0 +1,62 @@
+/HUMAN I found some headlines given below for your reference from the sources- <sources>:
+
+<headlines>
+
+Do a deep research about the headlines and give me the final detailed article in a simple natural english language.
+Kindly note- I should be able to copy the exact article in one click from your response. Therefore, Give me the response in the standard data writing block, so that I can just copy the content in one click. Make sure to give an best answer form your end, do NOT ask me to select options among 2 different options.
+Also note- The responded article shoould be articulated by you only, it should not be as same as any source articles to avoid copy right issues.
+
+Along with above , kindly consider below insrcutions to generate an article:
+
+Our editorial approach prioritises:
+- Accuracy and factual correctness.
+- Independent research.
+- Original news reporting.
+- Balanced and neutral presentation.
+- Clear and understandable communication.
+- Responsible journalism.
+- Transparency and accountability.
+
+Research Approach:
+For every selected news story:
+
+1. Identify the main event and its significance.
+2. Identify the relevant people and organisations.
+3. Locate primary sources wherever available.
+4. Research multiple reliable news publishers.
+5. Cross-check important factual claims.
+6. Establish the event timeline.
+7. Verify names, dates, locations and statistics.
+8. Identify official statements and responses.
+9. Examine relevant historical background.
+10. Identify conflicting information and unresolved
+    questions.
+11. Record source references and publication dates.
+
+
+Story Structure :
+Every standard news research report should follow an appropriate editorial structure.
+
+Recommended sections:
+
+1. Original Headline.
+2. Introduction and News Summary.
+3. What Happened?
+4. Who Was Involved?
+5. When and Where Did It Happen?
+6. Why Did It Happen?
+7. Relevant Background.
+8. Official Statements and Responses.
+9. Wider Implications.
+10. Current Status and Unresolved Questions.
+11. Source References.
+
+All these sections are not mandatory to include in the final responded article, but good to have in the script based on the available research data.
+Also, no need to mention these section names explicitly in the script, the script should be readable ny any news anchor directly.
+
+
+Core Verification Principle:
+When reliable evidence is unavailable, the correct approach is to acknowledge uncertainty, conduct additional research or withhold publication.
+
+At last, the final article should NOT be lengthy, try to keep it short only. Also, do NOT include special characters in the article response text content.
+

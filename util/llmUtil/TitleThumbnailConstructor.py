@@ -279,27 +279,82 @@ THUMBNAIL REQUIREMENTS:
 - The image should visually communicate the main story.
 """
 
-    result = client.images.generate(
-        model=IMAGE_MODEL,
-        prompt=thumbnail_prompt,
-        size="1536x864",
-        quality="medium",
-        output_format="png"
-    )
-
-    image_base64 = result.data[0].b64_json
-
-    if not image_base64:
-        raise RuntimeError(
-            "Image generation returned no image data."
+    try:
+        result = client.images.generate(
+            model=IMAGE_MODEL,
+            prompt=thumbnail_prompt,
+            size="1536x864",
+            quality="medium",
+            output_format="png"
         )
 
-    image_bytes = base64.b64decode(image_base64)
+        image_base64 = result.data[0].b64_json
 
-    with open(output_path, "wb") as f:
-        f.write(image_bytes)
+        if not image_base64:
+            raise RuntimeError(
+                "Image generation returned no image data."
+            )
 
-    return str(output_path.resolve())
+        image_bytes = base64.b64decode(image_base64)
+
+        with open(output_path, "wb") as f:
+            f.write(image_bytes)
+
+        return str(output_path.resolve())
+
+    except Exception as e:
+        error_message = str(e)
+        print(f"❌ Error generating thumbnail with OpenAI: {error_message}")
+
+        # Check if this is a safety/content policy rejection
+        if "safety" in error_message.lower() or "moderation" in error_message.lower() or "rejected" in error_message.lower():
+            print("🔄 Safety rejection detected - generating safe alternative thumbnail...")
+            
+            # Create a safe, generic news-related prompt
+            safe_thumbnail_prompt = """
+Create a professional YouTube thumbnail for a news channel.
+
+REQUIREMENTS:
+- YouTube thumbnail composition
+- Landscape 16:9 aspect ratio (1536x864)
+- Professional news broadcast style
+- Clean, modern design
+- High contrast
+- Eye-catching but safe for all audiences
+- Minimal or no text
+- No controversial content
+- Suitable for general news content
+"""
+
+            try:
+                print(f"📄 Safe alternative thumbnail prompt applied")
+                
+                result = client.images.generate(
+                    model=IMAGE_MODEL,
+                    prompt=safe_thumbnail_prompt,
+                    size="1536x864",
+                    quality="medium",
+                    output_format="png"
+                )
+
+                image_base64 = result.data[0].b64_json
+
+                if not image_base64:
+                    raise RuntimeError("Safe alternative generation failed - no image data returned.")
+
+                image_bytes = base64.b64decode(image_base64)
+
+                with open(output_path, "wb") as f:
+                    f.write(image_bytes)
+
+                print("✅ Safe alternative thumbnail generated successfully!")
+                return str(output_path.resolve())
+
+            except Exception as safe_error:
+                print(f"❌ Safe alternative generation also failed: {str(safe_error)}")
+                raise RuntimeError(f"Failed to generate thumbnail: {str(safe_error)}")
+
+        raise RuntimeError(f"Failed to generate thumbnail: {error_message}")
 
 
 # ============================================================

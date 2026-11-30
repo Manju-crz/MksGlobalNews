@@ -115,6 +115,37 @@ def calculate_similarity(article1, article2):
         return 0.0
 
 
+def compare_texts_batch(texts):
+    """
+    Calculate cosine-similarity percentages for every pair of input texts.
+
+    Returns tuples of (first_text_index, second_text_index, similarity_percentage).
+    """
+    if not isinstance(texts, list):
+        raise TypeError("texts must be a list of strings")
+    if any(not isinstance(text, str) or not text.strip() for text in texts):
+        raise ValueError("texts must contain only non-empty strings")
+    if len(texts) < 2:
+        return []
+
+    model = _load_model()
+    print(f"\nGenerating embeddings for {len(texts)} texts...")
+    embeddings = model.encode(
+        texts,
+        convert_to_tensor=True,
+        show_progress_bar=True,
+    )
+    similarity_matrix = util.cos_sim(embeddings, embeddings)
+
+    similarities = []
+    for first_index in range(len(texts)):
+        for second_index in range(first_index + 1, len(texts)):
+            score = float(similarity_matrix[first_index][second_index]) * 100
+            similarities.append((first_index, second_index, score))
+
+    return similarities
+
+
 def compare_articles_batch(articles_dict):
     """
     Compare multiple articles and find similar pairs.
@@ -141,48 +172,19 @@ def compare_articles_batch(articles_dict):
                 print(f"Articles {id1} and {id2} are {similarity:.2f}% similar")
     """
 
-    try:
-        if not articles_dict or len(articles_dict) < 2:
-            print("Error: Need at least 2 articles to compare")
-            return []
-
-        # Load the model
-        model = _load_model()
-
-        # Get article IDs and texts
-        article_ids = list(articles_dict.keys())
-        article_texts = list(articles_dict.values())
-
-        print(f"\nGenerating embeddings for {len(article_texts)} articles...")
-
-        # Generate embeddings for all articles at once (more efficient)
-        embeddings = model.encode(article_texts, convert_to_tensor=True, show_progress_bar=True)
-
-        print("Calculating pairwise similarities...")
-
-        # Calculate all pairwise similarities
-        similarities = []
-
-        for i in range(len(article_ids)):
-            for j in range(i + 1, len(article_ids)):
-                # Calculate cosine similarity
-                cosine_score = util.cos_sim(embeddings[i], embeddings[j])
-                similarity_percentage = float(cosine_score[0][0]) * 100
-
-                similarities.append((article_ids[i], article_ids[j], similarity_percentage))
-
-        # Sort by similarity (highest first)
-        similarities.sort(key=lambda x: x[2], reverse=True)
-
-        print(f"Found {len(similarities)} article pairs")
-
-        return similarities
-
-    except Exception as e:
-        print(f"Error in batch comparison: {str(e)}")
-        import traceback
-        traceback.print_exc()
+    if not articles_dict or len(articles_dict) < 2:
         return []
+
+    article_ids = list(articles_dict.keys())
+    article_texts = list(articles_dict.values())
+    indexed_similarities = compare_texts_batch(article_texts)
+    similarities = [
+        (article_ids[first], article_ids[second], score)
+        for first, second, score in indexed_similarities
+    ]
+    similarities.sort(key=lambda item: item[2], reverse=True)
+    print(f"Found {len(similarities)} article pairs")
+    return similarities
 
 
 def find_duplicates(articles_dict, threshold=90.0):

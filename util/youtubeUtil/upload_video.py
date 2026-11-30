@@ -16,8 +16,8 @@ TOKEN_FILE = os.path.join(YOUTUBE_UTIL_DIR, "token.json")
 # =============================================================================
 # PLAYLIST CONFIGURATION
 # =============================================================================
-PLAYLIST_TITLE = "MksGlobalNews - Daily News"
-PLAYLIST_DESCRIPTION = "Daily news compilations from MksGlobalNews."
+PLAYLIST_TITLE = "Daily News Updates"
+PLAYLIST_DESCRIPTION = "Daily news compilations from MaithiliGlobalEnglishNews."
 PLAYLIST_PRIVACY = "public"
 
 # =============================================================================
@@ -200,12 +200,25 @@ def get_thumbnail_mime_type(thumbnail_file):
 # =============================================================================
 # UPLOAD VIDEO
 # =============================================================================
-def upload_video(youtube, video_file, title, description="", tags=None, category_id="25", privacy_status="private"):
+def upload_video(
+    youtube, video_file, title, description="", tags=None, category_id="25",
+    privacy_status="private", self_declared_made_for_kids: bool | None = None,
+    has_paid_product_placement: bool | None = None,
+    contains_synthetic_media: bool | None = None,
+):
     """Upload a video to YouTube."""
     if not os.path.isfile(video_file):
         raise FileNotFoundError(f"Video file not found:\n{video_file}")
     if not title:
         raise ValueError("Video title cannot be empty.")
+
+    for name, value in (
+        ("self_declared_made_for_kids", self_declared_made_for_kids),
+        ("has_paid_product_placement", has_paid_product_placement),
+        ("contains_synthetic_media", contains_synthetic_media),
+    ):
+        if value is not None and not isinstance(value, bool):
+            raise TypeError(f"{name} must be a boolean or None")
 
     request_body = {
         "snippet": {
@@ -218,6 +231,16 @@ def upload_video(youtube, video_file, title, description="", tags=None, category
             "privacyStatus": privacy_status
         }
     }
+    if self_declared_made_for_kids is not None:
+        request_body["status"]["selfDeclaredMadeForKids"] = self_declared_made_for_kids
+    if contains_synthetic_media is not None:
+        request_body["status"]["containsSyntheticMedia"] = contains_synthetic_media
+    parts = "snippet,status"
+    if has_paid_product_placement is not None:
+        request_body["paidProductPlacementDetails"] = {
+            "hasPaidProductPlacement": has_paid_product_placement
+        }
+        parts += ",paidProductPlacementDetails"
 
     print()
     print("-" * 80)
@@ -229,7 +252,7 @@ def upload_video(youtube, video_file, title, description="", tags=None, category
     print()
 
     media_file = MediaFileUpload(video_file, chunksize=8 * 1024 * 1024, resumable=True)
-    request = youtube.videos().insert(part="snippet,status", body=request_body, media_body=media_file)
+    request = youtube.videos().insert(part=parts, body=request_body, media_body=media_file)
 
     response = None
     try:
@@ -366,9 +389,12 @@ def upload_single_video(
     privacy_status="public",
     thumbnail_file=None,
     add_to_playlist=False,
-    playlist_title="MksGlobalNews - Daily News",
-    playlist_description="Daily news compilations from MksGlobalNews.",
-    playlist_privacy="public"
+    playlist_title=PLAYLIST_TITLE,
+    playlist_description=PLAYLIST_DESCRIPTION,
+    playlist_privacy="public",
+    self_declared_made_for_kids: bool | None = None,
+    has_paid_product_placement: bool | None = None,
+    contains_synthetic_media: bool | None = None,
 ):
     """
     Upload a single video with optional thumbnail and playlist addition.
@@ -383,9 +409,12 @@ def upload_single_video(
         privacy_status: Video privacy status (default: "public")
         thumbnail_file: Path to thumbnail image (optional)
         add_to_playlist: Whether to add video to playlist (default: False)
-        playlist_title: Playlist title (default: "MksGlobalNews - Daily News")
+        playlist_title: Playlist title (default: "Daily News Updates")
         playlist_description: Playlist description (default)
         playlist_privacy: Playlist privacy status (default: "public")
+        self_declared_made_for_kids: Whether the video is made for kids, or None to omit
+        has_paid_product_placement: Whether the video has paid promotion, or None to omit
+        contains_synthetic_media: Whether the video contains altered or synthetic media, or None to omit
 
     Returns:
         {
@@ -403,13 +432,9 @@ def upload_single_video(
     # Get or create playlist if needed
     playlist_id = None
     if add_to_playlist:
-        try:
-            playlist_id = find_playlist(youtube, playlist_title)
-            if not playlist_id:
-                playlist_id = create_playlist(youtube, playlist_title, playlist_description, playlist_privacy)
-        except Exception as e:
-            print(f"Playlist operation failed: {e}")
-            add_to_playlist = False
+        playlist_id = find_playlist(youtube, playlist_title)
+        if not playlist_id:
+            playlist_id = create_playlist(youtube, playlist_title, playlist_description, playlist_privacy)
 
     # Upload video
     try:
@@ -420,7 +445,10 @@ def upload_single_video(
             description=description,
             tags=tags,
             category_id=category_id,
-            privacy_status=privacy_status
+            privacy_status=privacy_status,
+            self_declared_made_for_kids=self_declared_made_for_kids,
+            has_paid_product_placement=has_paid_product_placement,
+            contains_synthetic_media=contains_synthetic_media,
         )
     except Exception as e:
         return {
@@ -554,18 +582,18 @@ def main():
     videos_to_upload = [
         {
             "video_file": r"C:\DATA\VS_Code_Notes\MksGlobalNews\dumps\generated_videos\2026_09_20_01_32_Group1.mp4",
-            "title": "MksGlobalNews - Group 1 Compilation",
+            "title": "MaithiliGlobalEnglishNews - Group 1 Compilation",
             "description": "First compilation of news stories from multiple sources",
-            "tags": ["news", "India News", "World News", "MksGlobalNews"],
+            "tags": ["news", "India News", "World News", "MaithiliGlobalEnglishNews"],
             "category_id": "25",
             "privacy_status": "public",
             "thumbnail_file": r"C:\DATA\VS_Code_Notes\MksGlobalNews\dumps\generated_images\2026_09_20_01_32_4.png"
         },
         {
             "video_file": r"C:\DATA\VS_Code_Notes\MksGlobalNews\dumps\generated_videos\2026_09_20_01_32_Group2.mp4",
-            "title": "MksGlobalNews - Group 2 Compilation",
+            "title": "MaithiliGlobalEnglishNews - Group 2 Compilation",
             "description": "Second compilation of news stories from multiple sources",
-            "tags": ["news", "India News", "World News", "MksGlobalNews"],
+            "tags": ["news", "India News", "World News", "MaithiliGlobalEnglishNews"],
             "category_id": "25",
             "privacy_status": "public",
             "thumbnail_file": r"C:\DATA\VS_Code_Notes\MksGlobalNews\dumps\generated_images\2026_09_20_01_32_5.png"
@@ -574,7 +602,7 @@ def main():
 
     print()
     print("=" * 80)
-    print("MksGlobalNews - YouTube Batch Upload")
+    print("MaithiliGlobalEnglishNews - YouTube Batch Upload")
     print("=" * 80)
     print(f"Total videos: {len(videos_to_upload)}")
     print(f"Target playlist: {PLAYLIST_TITLE}")

@@ -1,0 +1,52 @@
+{
+    "LastHoursRequired": 11,
+    "MinimumHeadlineSimilarityPercent": 70,
+    "MetadataTimeoutSeconds": 2,
+    "MinAudioGroupMins": 20,
+    "MaxAudioGroupMins": 30,
+    "ImagePreviewWaitSeconds" : 5,
+    "MaxRecordingMinutes": 2,
+    "DuckDuckGoMaxSearchChars": 450,
+    "ClearDumpsBeforeRun" : false,
+
+    "ScrapeHeadlines" : false,
+    "SegregateHeadlines" : false,
+    "WriteArticles" : false,
+    "GenerateAudio" : false,
+    "GroupDuration" : false,
+
+    "RecordGoogle" : false,
+    "RecordBrave" : false,
+    "RecordDuckDuckGo" : true,
+
+    "GenerateGreetings" : true,
+    "GenerateGreetingImages" : true,
+    "GenerateFinalVideos" : true,
+    "GenerateYouTubeMetadata" : true,
+    "UploadYouTubeVideos" : true,
+
+    "GENERATED_VIDEOS_FOLDER": "generated_videos",
+    "ScrapingWebsites": {
+        "bbc": {
+            "url" : "https://www.bbc.com/",
+            "enable" : true
+        },
+        "apnews": {
+            "url" : "https://apnews.com/",
+            "enable" : true
+        },
+        "dw": {
+            "url" : "https://www.dw.com/",
+            "enable" : true
+        },
+        "cbc": {
+            "url" : "https://www.cbc.ca/news",
+            "enable" : true
+        },
+        "theguardian_us": {
+            "url" : "https://www.theguardian.com/us",
+            "enable" : false
+        }
+    }
+    
+}

@@ -15,6 +15,7 @@ from driverutil.audiofilesDurationUtil import (
     group_audio_files_by_duration,
     resolve_ungrouped_audio_files,
 )
+from driverutil.pngImageCompressor import compress_png
 from util.youtubeUtil.upload_video import upload_video
 from util.youtubeUtil.upload_video import upload_single_video
 from util.llmUtil.TitleThumbnailConstructor import generate_youtube_assets
@@ -26,7 +27,7 @@ DUMPS_FOLDER = os.path.join(PROJECT_ROOT, "dumps")
 # Add the project root to the path
 sys.path.insert(0, PROJECT_ROOT)
 
-from scrapers.utils.NewsScraper import run_news_scraper
+from mks01_scrapers.utils.NewsScraper import run_news_scraper
 from scripter.summarizer import process_and_transform_json
 from scripter.conciser import group_paired_articles, consolidate_grouped_articles
 from util.dateTimeUtil.date_time_util import DateTimeUtil
@@ -205,6 +206,7 @@ def create_videos_for_audio_group(audio_group, refined_file):
                 audio=audio_file,
                 text=f"source:{source}",
                 output=video_file,
+                text_size=48,
             )
         )
 
@@ -246,6 +248,7 @@ def get_video_merger_files(base_filename, generated_videos, audio_group):
         ]
     group_name = next(iter(audio_group))
     base_name = os.path.splitext(base_filename)[0]
+    # merger_video_filename format: {dumps_folder}/generated_videos/{timestamp}_{group_name}.mp4 (e.g., 2026_09_21_00_18_Group1.mp4)
     merger_video_filename = os.path.join(
         DUMPS_FOLDER,
         "generated_videos",
@@ -289,8 +292,17 @@ def upload_video(video_file, audio_files, transformed_file):
     youtube_assets = generate_youtube_assets(headings=headlines, thumbnail_filepath=thumbnailImage)
     generated_title = youtube_assets.get("title")
     generated_thumbnail = youtube_assets.get("thumbnail_file")
+    # Append additional metadata to title
+    generated_title = f"{generated_title} | Latest news | Global news"
     print(f"Generated title: {generated_title}")
     print(f"Generated thumbnail: {generated_thumbnail}")
+
+    compressed_thumbnail = generated_thumbnail.replace(".png", "_compressed.png")
+    generated_thumbnail = compress_png(
+        input_file=generated_thumbnail,
+        target_size_mb=2.0,  # YouTube allows up to 2MB for thumbnails
+        output_file=compressed_thumbnail
+    )
 
     # Format headlines for description
     headlines_text = "\n".join([f"• {headline}" for headline in headlines])
@@ -301,9 +313,9 @@ def upload_video(video_file, audio_files, transformed_file):
 
 {headlines_text}
 
-In this video, **MksGlobalNews** brings you the latest updates and important developments from around the world, explained in a clear and easy-to-understand format.
+In this video, **MaithiliGlobalEnglishNews** brings you the latest updates and important developments from around the world, explained in a clear and easy-to-understand format.
 
-🔔 **Subscribe to MksGlobalNews** for regular updates on:
+🔔 **Subscribe to MaithiliGlobalEnglishNews** for regular updates on:
 • World News
 • India News
 • Breaking News
@@ -323,9 +335,9 @@ This video is created for informational and educational purposes. Information pr
 
 Some visuals, narration, or other elements in this video may be created or enhanced using AI tools. AI-generated content is used for presentation and informational purposes and does not represent real events unless explicitly stated.
 
-© MksGlobalNews. All rights reserved.
+© MaithiliGlobalEnglishNews. All rights reserved.
 
-#MksGlobalNews #News #WorldNews #BreakingNews
+#MaithiliGlobalEnglishNews #News #WorldNews #BreakingNews
 """
 
     # Upload a single video
@@ -333,9 +345,9 @@ Some visuals, narration, or other elements in this video may be created or enhan
         video_file=video_file,
         title=generated_title,
         description=MKS_GLOBAL_NEWS_DESCRIPTION_TEMPLATE,
-        tags=["news", "India News", "World News", "MksGlobalNews"],
+        tags=["news", "India News", "World News", "MaithiliGlobalEnglishNews"],
         privacy_status="public",
-        thumbnail_file=generated_thumbnail,
+        thumbnail_file=compressed_thumbnail,  # This will be the compressed thumbnail
         add_to_playlist=True
     )
     print(f"Video uploaded: {result['url']}")
@@ -373,12 +385,12 @@ def accomplish_videos(base_filename, refined_file, transformed_file, audios_grou
         print(f"✅ Group {group_name} video generated successfully: {merger_video_filename}")
         
         # Upload video to YouTube
-        #upload_video(merger_video_filename, audio_files, transformed_file)
+        upload_video(merger_video_filename, audio_files, transformed_file)
 
 
 def main():
-    timestamp = "2026_09_21_00_18"
-    #timestamp = DateTimeUtil.get_timestamp_string()
+    #timestamp = "2026_09_21_00_18"
+    timestamp = DateTimeUtil.get_timestamp_string()
     base_filename = f"{timestamp}.json"
     articles_groups_filename = f"{timestamp}_articles_groups.json"
     transformed_filename = f"{timestamp}_transformed.json"
@@ -396,19 +408,19 @@ def main():
     print(f'audios_group_file is : {audios_group_file}')
 
     # Step 1: Scrape news from multiple sources (BBC, Guardian, DW, CBC) and save to JSON
-    #run_news_scraper(headless=False, filename=base_filename)
+    run_news_scraper(headless=False, filename=base_filename)
     # Step 2: Process and transform scraped articles using LLM summarization (creates transformed.json)
-    #process_and_transform_json(input_json_file=json_filename, output_json_file=transformed_file)
+    process_and_transform_json(input_json_file=json_filename, output_json_file=transformed_file)
     # Step 3: Quality check - remove articles that start with "This blog is now closed." from transformed.json
-    #quality_check_transformed_file(transformed_file)
+    quality_check_transformed_file(transformed_file)
     # Step 4: Group similar articles based on content similarity (creates articles_groups.json)
-    #groupArticles(transformed_file, articles_groups_file)
+    groupArticles(transformed_file, articles_groups_file)
     # Step 5: Consolidate grouped articles to remove duplicates and refine content (creates refined.json)
-    #consolidate_grouped_articles(articles_group_file=articles_groups_file, input_file=transformed_file, output_file=refined_file)
+    consolidate_grouped_articles(articles_group_file=articles_groups_file, input_file=transformed_file, output_file=refined_file)
     # Step 6: Generate images for each refined article (creates image files)
-    #generate_images_for_articles(timestamp, refined_file)
+    generate_images_for_articles(timestamp, refined_file)
     # Step 7: Generate audio voiceovers for each refined article (creates audio files)
-    #generate_audio_for_articles(timestamp, refined_file)
+    generate_audio_for_articles(timestamp, refined_file)
     # Step 8: Group audio files by duration (creates audios_group.json)
     grouped_audio_files = groupAudioFilesDuration(json_filename, audios_group_file)
     # Step 9: Create videos from audio/images, merge them, and upload to YouTube

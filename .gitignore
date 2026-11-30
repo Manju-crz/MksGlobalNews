@@ -3,15 +3,31 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Python environments and bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local credentials and runtime data
 .env
 youtubeUtil/token.json
 package-lock.json
 *.log
 .DS_Store
-/dumps/generated_audios/
-/dumps/generated_images/
-/dumps/generated_videos/
-__pycache__/Driver.cpython-311.pyc
 .vscode/
 /util/youtubeUtil/client_secret.json
 util/youtubeUtil/token.json
+
+# Generated news and media outputs
+/dumps/
+/Dumps_MaithiliNews/
+/generated_news/
+/generated_news_groq/
+/generated_thumbnails/
+/generated_videos/
+*TEMP_MPY_wvf_snd.mp4

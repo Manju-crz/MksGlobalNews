@@ -4,3 +4,5 @@
 2. process_and_transform_json method does summarization as well, but the Groq open source model giving limitation issue and hence simply continuing sometimes by setting summary to null
 
 
+Maithili News:
+1. //div[@id="onetrust-button-group"]//button[@id="onetrust-accept-btn-handler"] ap news comes up with this popup accept all message , sometimes, better handle it.

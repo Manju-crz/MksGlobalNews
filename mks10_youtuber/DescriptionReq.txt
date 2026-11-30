@@ -1,0 +1,4 @@
+Also give me the video description to include in the description section of the YouTube video while uploading.
+Make sure the description doesn't cross 500 charcters.
+Also include latest trending hashtags related to the above shared news headlines.
+Give me the response in the standard data writing block, so that I can just copy the content in one click.

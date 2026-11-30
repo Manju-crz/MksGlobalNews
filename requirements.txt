@@ -8,6 +8,7 @@ google-auth-oauthlib
 google-auth-httplib2
 sentence-transformers
 gTTS
+edge-tts
 moviepy
 Pillow
 requests
